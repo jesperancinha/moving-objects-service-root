@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-#IP replacement has been removed because with fixed IP's docker-compose may disrupt local network
+#IP replacement has been removed because with fixed IP's docker composemay disrupt local network
 #If you are running an old p project and you run into network issues, please update your version, remove all docker networks and start again.
 #function replaceIp() {
 #    service=$1
