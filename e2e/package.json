@@ -19,8 +19,10 @@
   "author": "João Esperancinha",
   "license": "ISC",
   "devDependencies": {
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
     "cypress": "15.8.2",
+    "esbuild": "^0.28.2",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   }
 }
