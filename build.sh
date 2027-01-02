@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-docker composedown
+docker compose down
 
 docker stop app-ia
 
@@ -13,4 +13,4 @@ yarn install --force
 yarn build
 cd ..
 
-docker composeup -d --build --remove-orphans
+docker compose up -d --build --remove-orphans
