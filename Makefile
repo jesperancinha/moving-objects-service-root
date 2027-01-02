@@ -37,16 +37,16 @@ build-npm-docker:
 	touch moving-objects-gui/yarn.lock
 	chmod 777 moving-objects-gui
 	chmod 777 moving-objects-gui/yarn.lock
-	docker-compose -f docker-compose.yml -f docker-compose.builder.yml build gui-builder
-	docker-compose -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from gui-builder gui-builder
+	docker compose-f docker-compose.yml -f docker-compose.builder.yml build gui-builder
+	docker compose-f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from gui-builder gui-builder
 build-npm-cypress-docker:
 	cd e2e && [ -d node_modules ] || mkdir node_modules
 	cd e2e && chmod 777 node_modules
 	touch e2e/yarn.lock
 	chmod 777 e2e
 	chmod 777 e2e/yarn.lock
-	docker-compose -f docker-compose.yml -f docker-compose.builder.yml build cypress-builder
-	docker-compose -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from cypress-builder cypress-builder
+	docker compose-f docker-compose.yml -f docker-compose.builder.yml build cypress-builder
+	docker compose-f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from cypress-builder cypress-builder
 test-gradle:
 	 ./gradlew test
 test: test-npm test-gradle
@@ -84,17 +84,17 @@ upgrade-mac-os:
 	brew upgrade gradle
 	sdk install gradle
 stop: docker-clean
-	docker-compose down --remove-orphans
+	docker composedown --remove-orphans
 docker-clean:
-	docker-compose down -v
-	docker-compose rm -svf
+	docker composedown -v
+	docker composerm -svf
 docker-delete: stop
 	docker ps -a --format '{{.ID}}' -q --filter="name=mos_" | xargs -I {}  docker stop {}
 	docker ps -a --format '{{.ID}}' -q --filter="name=mos_" | xargs -I {}  docker rm {}
 docker:
-	docker-compose -p ${GITHUB_RUN_ID} up -d --build --remove-orphans
+	docker compose-p ${GITHUB_RUN_ID} up -d --build --remove-orphans
 docker-action:
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml up -d moving-objects-rest-service moving-objects-jwt-service mosdb influxdb prometheus nginx grafana
+	docker compose-p ${GITHUB_RUN_ID} -f docker-compose.yml up -d moving-objects-rest-service moving-objects-jwt-service mosdb influxdb prometheus nginx grafana
 prune-all: docker-delete
 	docker network prune
 	docker system prune --all
@@ -134,20 +134,20 @@ cypress-edge:
 	cd e2e && make cypress-edge
 objects-wait:
 	bash objects_wait.sh
-dcd: dc-migration
-	docker-compose -p ${GITHUB_RUN_ID} down --remove-orphans
-	docker-compose -p ${GITHUB_RUN_ID} rm -fsva
+dcd:
+	docker compose-p ${GITHUB_RUN_ID} down --remove-orphans
+	docker compose-p ${GITHUB_RUN_ID} rm -fsva
 	docker volume ls -qf dangling=true | xargs -I {} docker volume rm  {}
 dcd-compose:
-	docker-compose -p ${GITHUB_RUN_ID} down --volumes --rmi all --remove-orphans
+	docker compose-p ${GITHUB_RUN_ID} down --volumes --rmi all --remove-orphans
 dcp:
-	docker-compose -p ${GITHUB_RUN_ID} stop
+	docker compose-p ${GITHUB_RUN_ID} stop
 dcup: dcd docker-clean docker objects-wait
 dcup-full-action: dcd docker-clean no-test build-npm docker-action objects-wait
 dcup-full-local: dcd docker-clean no-test build-npm docker objects-wait
 dcup-action: dcp docker objects-wait
 dcup-light: dcd
-	docker-compose -p ${GITHUB_RUN_ID} up -d mosdb
+	docker compose-p ${GITHUB_RUN_ID} up -d mosdb
 dcup-full-action-secure: dcd docker-clean credential-check no-test-secure build-npm-secure docker objects-wait
 
 report:
@@ -164,54 +164,54 @@ report-coverage:
 docker-stats:
 	docker stats --all
 build-nginx: build-npm
-	docker-compose -p ${GITHUB_RUN_ID} stop nginx
-	docker-compose -p ${GITHUB_RUN_ID} rm nginx
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache nginx
-	docker-compose -p ${GITHUB_RUN_ID} up -d --remove-orphans
+	docker compose-p ${GITHUB_RUN_ID} stop nginx
+	docker compose-p ${GITHUB_RUN_ID} rm nginx
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache nginx
+	docker compose-p ${GITHUB_RUN_ID} up -d --remove-orphans
 build-nginx-secure:
-	docker-compose -p ${GITHUB_RUN_ID} stop nginx
-	docker-compose -p ${GITHUB_RUN_ID} rm -fsv nginx
+	docker compose-p ${GITHUB_RUN_ID} stop nginx
+	docker compose-p ${GITHUB_RUN_ID} rm -fsv nginx
 	make build-npm-secure
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache nginx
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache nginx
+	docker compose-p ${GITHUB_RUN_ID} up -d
 build-jwt-service: buildw-jwt-service
-	docker-compose -p ${GITHUB_RUN_ID} stop moving-objects-jwt-service
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache moving-objects-jwt-service
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} stop moving-objects-jwt-service
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache moving-objects-jwt-service
+	docker compose-p ${GITHUB_RUN_ID} up -d
 build-rest-service-secure:
-	docker-compose -p ${GITHUB_RUN_ID} stop moving-objects-rest-service
-	docker-compose -p ${GITHUB_RUN_ID} rm -fsv moving-objects-rest-service
+	docker compose-p ${GITHUB_RUN_ID} stop moving-objects-rest-service
+	docker compose-p ${GITHUB_RUN_ID} rm -fsv moving-objects-rest-service
 	make no-test-secure
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache moving-objects-rest-service
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache moving-objects-rest-service
+	docker compose-p ${GITHUB_RUN_ID} up -d
 build-influxdb:
-	docker-compose -p ${GITHUB_RUN_ID} stop influxdb
-	docker-compose -p ${GITHUB_RUN_ID} rm influxdb
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache influxdb
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} stop influxdb
+	docker compose-p ${GITHUB_RUN_ID} rm influxdb
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache influxdb
+	docker compose-p ${GITHUB_RUN_ID} up -d
 build-grafana:
-	docker-compose -p ${GITHUB_RUN_ID} stop grafana
-	docker-compose -p ${GITHUB_RUN_ID} rm grafana
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache grafana
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} stop grafana
+	docker compose-p ${GITHUB_RUN_ID} rm grafana
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache grafana
+	docker compose-p ${GITHUB_RUN_ID} up -d
 build-mosdb:
-	docker-compose -p ${GITHUB_RUN_ID} stop mosdb
-	docker-compose -p ${GITHUB_RUN_ID} rm mosdb
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache mosdb
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} stop mosdb
+	docker compose-p ${GITHUB_RUN_ID} rm mosdb
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache mosdb
+	docker compose-p ${GITHUB_RUN_ID} up -d
 build-prometheus:
-	docker-compose -p ${GITHUB_RUN_ID} stop prometheus
-	docker-compose -p ${GITHUB_RUN_ID} rm prometheus
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache prometheus
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} stop prometheus
+	docker compose-p ${GITHUB_RUN_ID} rm prometheus
+	docker compose-p ${GITHUB_RUN_ID} build --no-cache prometheus
+	docker compose-p ${GITHUB_RUN_ID} up -d
 node:
 	sudo npm install -g n
 	sudo n lts
 shared-docker:
 	sudo chmod 666 /var/run/docker.sock
 end-logs:
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 moving-objects-jwt-service
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 moving-objects-rest-service
+	docker compose-p ${GITHUB_RUN_ID} logs --tail 1000 moving-objects-jwt-service
+	docker compose-p ${GITHUB_RUN_ID} logs --tail 1000 moving-objects-rest-service
 renovate:
 	docker run \
 		--rm \
@@ -234,7 +234,7 @@ start-telegraf-container:
 logs-telegraf-container:
 	cd docker-files/telegraf && make logs-telegraf-container
 up:
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose-p ${GITHUB_RUN_ID} up -d
 continue-demo: up cypress-electron start-telegraf-container
 start-demo: dcup-full-action continue-demo
 create-demo-secure-credentials:
@@ -317,5 +317,3 @@ update-repo-prs:
 	curl -sL https://raw.githubusercontent.com/jesperancinha/project-signer/master/update-all-repo-prs.sh | bash
 accept-prs:
 	curl -sL https://raw.githubusercontent.com/jesperancinha/project-signer/master/acceptPR.sh | bash
-dc-migration:
-	curl -sL https://raw.githubusercontent.com/jesperancinha/project-signer/master/setupDockerCompose.sh | bash
