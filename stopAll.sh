@@ -1,1 +1,1 @@
-docker composedown
+docker compose down
