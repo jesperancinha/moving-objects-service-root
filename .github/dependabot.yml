@@ -19,7 +19,9 @@ updates:
           - "*micrometer*"
 
   - package-ecosystem: "npm"
-    directory: "/moving-objects-gui"
+    directories:
+      - "/moving-objects-gui"
+      - "/e2e"
     schedule:
       interval: "yearly"
     groups:
@@ -27,8 +29,3 @@ updates:
         patterns:
           - "@angular*"
           - "angular*"
-
-  - package-ecosystem: "npm"
-    directory: "/e2e"
-    schedule:
-      interval: "yearly"
